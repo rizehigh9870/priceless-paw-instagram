@@ -3,6 +3,9 @@
 *.env
 .env
 access_token.txt
+x_client.txt
+x_refresh_token.txt
+x_state_key.txt
 
 # OS・エディタが自動生成するファイル
 .DS_Store

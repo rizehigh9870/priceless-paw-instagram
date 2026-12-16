@@ -1,1 +1,2 @@
 requests>=2.31.0
+cryptography>=42  # X投稿の認証情報の暗号化

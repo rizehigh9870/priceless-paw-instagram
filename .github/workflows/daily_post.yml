@@ -13,6 +13,11 @@ on:
 permissions:
   contents: write
 
+# 実行が重なると、X の認証情報の取り合いや二重投稿が起きるため、順番に実行する
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -61,6 +66,22 @@ jobs:
           IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
         run: python scripts/post_to_story.py
 
+      - name: Xへ投稿
+        id: x_post
+        # 変数 X_POST_ENABLED が true のときだけ動く。失敗しても他の投稿には影響させない。
+        if: vars.X_POST_ENABLED == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          X_POST_ENABLED: ${{ vars.X_POST_ENABLED }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_SEED: ${{ secrets.X_REFRESH_SEED }}
+          X_STATE_KEY: ${{ secrets.X_STATE_KEY }}
+        run: |
+          pip install cryptography
+          python scripts/post_to_x.py
+
       - name: 投稿完了フォルダを移動
         id: move_folder
         # Instagram投稿が成功した場合のみ移動する（Threadsの成否は問わない）
@@ -77,6 +98,7 @@ jobs:
           IG_OUTCOME: ${{ steps.ig_post.outcome }}
           THREADS_OUTCOME: ${{ steps.threads_post.outcome }}
           STORY_OUTCOME: ${{ steps.story_post.outcome }}
+          X_OUTCOME: ${{ steps.x_post.outcome }}
           POSTED_FOLDER: ${{ steps.move_folder.outputs.posted_folder }}
         run: python scripts/write_daily_log.py
 

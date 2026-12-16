@@ -55,6 +55,25 @@ scripts/
 4. Instagram投稿（フィード）が成功していた場合のみ `move_completed_folder.py` でフォルダを移動
 5. Instagram投稿（フィード）が失敗していた場合はここでジョブを失敗扱いにする（Actions上で気づけるように）
 
+## X への自動投稿（現在は停止中）
+
+`scripts/post_to_x.py` は、GitHub の変数 `X_POST_ENABLED` が `true` のときだけ投稿します。未設定なら何もしません。
+
+- 文章は `caption.txt` から自動で短くします（280 まで。日本語は 1 文字を 2 と数える）。`x_caption.txt` があれば優先します。
+- URL は入れません（URL 付きの投稿は料金が高いため）。
+- 画像を投稿します。動画は投稿しません。
+- 認証は OAuth 2.0 です。更新トークンは暗号化して `state/x_token.enc` に自動で保存します（このファイルは消さないでください）。
+
+### 使い始めるとき
+1. 手元で `python scripts/x_seed.py` を実行し、ブラウザで「アプリを許可」を押す
+2. Secrets に `X_CLIENT_ID`、`X_CLIENT_SECRET`、`X_REFRESH_SEED`、`X_STATE_KEY` を登録する
+3. 開発者コンソールでクレジットを購入する
+4. Variables に `X_POST_ENABLED` = `true` を登録する（手動投稿はやめる）
+
+`invalid_grant` のエラーが出たら、1 をもう一度行い、`X_REFRESH_SEED` を登録し直します。
+
+テスト: `python -m unittest discover -s tests`（通信はしません）
+
 ## 手動でテスト投稿したい場合
 
 GitHubリポジトリの「Actions」タブ →「Instagram 自動投稿」→「Run workflow」で、スケジュールを待たずに即座に実行できます。
